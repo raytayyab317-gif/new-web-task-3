@@ -185,22 +185,27 @@ export const TEAM_MEMBERS = [
 export const ROUTE_META = {
   '/': {
     title: 'Learnly — Make room for what’s next',
-    favicon: '/favicon-home.svg',
+    favicon:
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 10.5C9 9.67 9.67 9 10.5 9H15C15.55 9 16 9.45 16 10V22C16 22 14.5 21 12.5 21H10.5C9.67 21 9 20.33 9 19.5V10.5Z' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M23 10.5C23 9.67 22.33 9 21.5 9H17C16.45 9 16 9.45 16 10V22C16 22 17.5 21 19.5 21H21.5C22.33 21 23 20.33 23 19.5V10.5Z' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E",
   },
   '/about': {
     title: 'About — Learnly',
-    favicon: '/favicon-about.svg',
+    favicon:
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%234338ca'/%3E%3Ccircle cx='16' cy='11.5' r='3' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M10.5 22C10.5 18.96 12.96 16.5 16 16.5C19.04 16.5 21.5 18.96 21.5 22' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E",
   },
   '/contact': {
     title: 'Contact — Learnly',
-    favicon: '/favicon-contact.svg',
+    favicon:
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Crect x='7' y='10' width='18' height='12' rx='2.5' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M8.5 11.5L16 17L23.5 11.5' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
   },
   '/login': {
     title: 'Sign in — Learnly',
-    favicon: '/favicon-login.svg',
+    favicon:
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Crect x='9.5' y='14' width='13' height='9' rx='2' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M12.5 14V11.5C12.5 9.57 14.07 8 16 8C17.93 8 19.5 9.57 19.5 11.5V14' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E",
   },
   '/register': {
     title: 'Sign up — Learnly',
-    favicon: '/favicon-register.svg',
+    favicon:
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M16 9V23M9 16H23' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E",
   },
 };

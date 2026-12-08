@@ -22,7 +22,7 @@ export default function Footer() {
             <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-slate-400">
               <span className="inline-flex items-center gap-1.5">
                 <Mail className="h-4 w-4 text-indigo-400" />
-                hello@learnly.edu
+                raytayyab317@gmail.com
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-indigo-400" />

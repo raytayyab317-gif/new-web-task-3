@@ -3,7 +3,7 @@ import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 const CONTACT_ITEMS = [
   {
     title: 'Email',
-    value: 'hello@learnly.edu',
+    value: 'raytayyab317@gmail.com',
     subtitle: 'We reply within 1–2 business days',
     icon: Mail,
   },
@@ -62,14 +62,16 @@ export default function ContactDetails() {
       </div>
 
       <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-5 text-xs leading-relaxed text-teal-900">
-        <p className="font-semibold">Formspree setup note</p>
+        <p className="font-semibold">Admin email delivery active</p>
         <p className="mt-1">
-          To deliver live emails from this contact form, replace{' '}
+          Subscriptions, sign-ups, and contact messages deliver directly to{' '}
+          <span className="font-semibold">raytayyab317@gmail.com</span> via FormSubmit (or switch to
+          Formspree anytime by setting{' '}
+          <code className="rounded bg-teal-100 px-1 py-0.5 font-mono">FORMSPREE_ENDPOINT</code> in{' '}
           <code className="rounded bg-teal-100 px-1 py-0.5 font-mono">
-            https://formspree.io/f/YOUR_FORM_ID
-          </code>{' '}
-          inside <code className="rounded bg-teal-100 px-1 py-0.5 font-mono">src/views/contact/ContactForm.jsx</code>{' '}
-          with your own Formspree endpoint.
+            src/views/contact/ContactForm.jsx
+          </code>
+          ).
         </p>
       </div>
     </div>

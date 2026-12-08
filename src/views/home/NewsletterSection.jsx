@@ -1,25 +1,53 @@
 import { useState } from 'react';
-import { CheckCircle2, Mail } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, Mail } from 'lucide-react';
+import { ADMIN_EMAIL, sendAdminNotification } from '../../utils/notifyAdmin';
 
 export default function NewsletterSection() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
-  const [submittedEmail, setSubmittedEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState({ type: '', message: '' });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const trimmed = email.trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!trimmed || !emailPattern.test(trimmed)) {
       setError('Please enter a valid email address.');
-      setSubmittedEmail('');
+      setStatus({ type: '', message: '' });
       return;
     }
 
     setError('');
-    setSubmittedEmail(trimmed);
-    setEmail('');
+    setSubmitting(true);
+    setStatus({ type: '', message: '' });
+
+    try {
+      const result = await sendAdminNotification({
+        subject: `New Learnly Newsletter Subscriber: ${trimmed}`,
+        replyTo: trimmed,
+        fields: {
+          event: 'Newsletter Subscribe',
+          subscriberEmail: trimmed,
+        },
+      });
+
+      setStatus({
+        type: result.needsActivation ? 'activation' : 'success',
+        message: result.needsActivation
+          ? `Subscription recorded for ${trimmed}. ${result.message}`
+          : `Subscribed! Confirmation notification sent to ${ADMIN_EMAIL} for ${trimmed}.`,
+      });
+      setEmail('');
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        message: err.message || 'Unable to process subscription right now. Please try again.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -34,7 +62,7 @@ export default function NewsletterSection() {
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
             Join our campus digest for project prompts, syllabus previews, and frontend engineering
-            tips. (Demo form — no external email is sent.)
+            tips. Admin alerts are sent to {ADMIN_EMAIL}.
           </p>
 
           <form
@@ -49,16 +77,18 @@ export default function NewsletterSection() {
               id="newsletter-email"
               type="email"
               required
+              disabled={submitting}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@university.edu"
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              className="flex-1 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:opacity-60"
             />
             <button
               type="submit"
-              className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
+              disabled={submitting}
+              className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
             >
-              Subscribe
+              {submitting ? 'Subscribing...' : 'Subscribe'}
             </button>
           </form>
 
@@ -68,14 +98,26 @@ export default function NewsletterSection() {
             </p>
           )}
 
-          {submittedEmail && (
-            <p
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-500/15 px-4 py-2 text-sm text-emerald-300"
+          {status.message && (
+            <div
               role="status"
+              className={`mx-auto mt-4 inline-flex max-w-lg items-start gap-2 rounded-xl px-4 py-3 text-left text-sm ${
+                status.type === 'success'
+                  ? 'bg-emerald-500/15 text-emerald-300'
+                  : status.type === 'activation'
+                    ? 'bg-amber-500/15 text-amber-200'
+                    : 'bg-rose-500/15 text-rose-300'
+              }`}
             >
-              <CheckCircle2 className="h-4 w-4" />
-              Demo confirmation: {submittedEmail} was validated locally.
-            </p>
+              {status.type === 'success' ? (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              ) : status.type === 'activation' ? (
+                <Info className="mt-0.5 h-4 w-4 shrink-0" />
+              ) : (
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              )}
+              <span>{status.message}</span>
+            </div>
           )}
         </div>
       </div>

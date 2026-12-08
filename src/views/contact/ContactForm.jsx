@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, Send } from 'lucide-react';
+import { ADMIN_EMAIL, sendAdminNotification } from '../../utils/notifyAdmin';
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
 
@@ -49,44 +50,58 @@ export default function ContactForm() {
       return;
     }
 
-    if (FORMSPREE_ENDPOINT.includes('YOUR_FORM_ID')) {
-      setStatus({
-        type: 'demo',
-        message:
-          'Message validated locally, but not sent: Formspree is still set to the placeholder endpoint (YOUR_FORM_ID). Configure your Formspree endpoint in src/views/contact/ContactForm.jsx to send live messages.',
-      });
-      return;
-    }
-
     setSubmitting(true);
     setStatus({ type: '', message: '' });
 
     try {
-      const response = await fetch(FORMSPREE_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+      if (!FORMSPREE_ENDPOINT.includes('YOUR_FORM_ID')) {
+        const response = await fetch(FORMSPREE_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(formData),
+        });
+
+        if (response.ok) {
+          setStatus({
+            type: 'success',
+            message: 'Thank you! Your message has been sent and our team will respond shortly.',
+          });
+          setFormData({ name: '', email: '', subject: '', message: '' });
+        } else {
+          setStatus({
+            type: 'error',
+            message: 'Something went wrong while sending your message. Please try again later.',
+          });
+        }
+        return;
+      }
+
+      const result = await sendAdminNotification({
+        subject: `Learnly Contact: ${formData.subject.trim()}`,
+        replyTo: formData.email.trim(),
+        fields: {
+          event: 'Contact Form Message',
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: formData.subject.trim(),
+          message: formData.message.trim(),
         },
-        body: JSON.stringify(formData),
       });
 
-      if (response.ok) {
-        setStatus({
-          type: 'success',
-          message: 'Thank you! Your message has been sent and our team will respond shortly.',
-        });
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      } else {
-        setStatus({
-          type: 'error',
-          message: 'Something went wrong while sending your message. Please try again later.',
-        });
-      }
-    } catch {
+      setStatus({
+        type: result.needsActivation ? 'demo' : 'success',
+        message: result.needsActivation
+          ? `Message prepared for ${ADMIN_EMAIL}. ${result.message}`
+          : `Thank you! Your message was sent to ${ADMIN_EMAIL}.`,
+      });
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (err) {
       setStatus({
         type: 'error',
-        message: 'Network error while contacting Formspree. Please check your connection.',
+        message: err.message || 'Network error while sending your message. Please try again.',
       });
     } finally {
       setSubmitting(false);
@@ -97,7 +112,7 @@ export default function ContactForm() {
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-bold text-slate-900">Send us a message</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Fill out the form below. All fields are validated before submission.
+        Fill out the form below. Messages are delivered directly to {ADMIN_EMAIL}.
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">

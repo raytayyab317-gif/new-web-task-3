@@ -11,14 +11,16 @@ export default function MainLayout() {
     const meta = ROUTE_META[pathname] || ROUTE_META['/'];
     document.title = meta.title;
 
-    let iconLink = document.querySelector('link[rel="icon"]');
-    if (!iconLink) {
-      iconLink = document.createElement('link');
-      iconLink.setAttribute('rel', 'icon');
-      iconLink.setAttribute('type', 'image/svg+xml');
-      document.head.appendChild(iconLink);
-    }
-    iconLink.setAttribute('href', meta.favicon);
+    const existingIcons = document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]');
+    existingIcons.forEach((node) => node.remove());
+
+    ['icon', 'shortcut icon'].forEach((rel) => {
+      const link = document.createElement('link');
+      link.setAttribute('rel', rel);
+      link.setAttribute('type', 'image/svg+xml');
+      link.setAttribute('href', meta.favicon);
+      document.head.appendChild(link);
+    });
 
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
