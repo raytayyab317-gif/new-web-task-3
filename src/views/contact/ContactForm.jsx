@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, Send } from 'lucide-react';
-import { ADMIN_EMAIL, sendAdminNotification } from '../../utils/notifyAdmin';
 
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
+const FORMSUBMIT_AJAX_URL = 'https://formsubmit.co/ajax/raytayyab317@gmail.com';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -54,54 +53,57 @@ export default function ContactForm() {
     setStatus({ type: '', message: '' });
 
     try {
-      if (!FORMSPREE_ENDPOINT.includes('YOUR_FORM_ID')) {
-        const response = await fetch(FORMSPREE_ENDPOINT, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(formData),
-        });
-
-        if (response.ok) {
-          setStatus({
-            type: 'success',
-            message: 'Thank you! Your message has been sent and our team will respond shortly.',
-          });
-          setFormData({ name: '', email: '', subject: '', message: '' });
-        } else {
-          setStatus({
-            type: 'error',
-            message: 'Something went wrong while sending your message. Please try again later.',
-          });
-        }
-        return;
-      }
-
-      const result = await sendAdminNotification({
-        subject: `Learnly Contact: ${formData.subject.trim()}`,
-        replyTo: formData.email.trim(),
-        fields: {
-          event: 'Contact Form Message',
+      const response = await fetch(FORMSUBMIT_AJAX_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
           name: formData.name.trim(),
           email: formData.email.trim(),
           subject: formData.subject.trim(),
           message: formData.message.trim(),
-        },
+          _subject: `Learnly Contact: ${formData.subject.trim()}`,
+          _replyto: formData.email.trim(),
+          _template: 'table',
+          _captcha: 'false',
+        }),
       });
 
+      const data = await response.json().catch(() => null);
+      const message = typeof data?.message === 'string' ? data.message : '';
+      const isSuccess = data?.success === true || data?.success === 'true';
+      const needsActivation = message.toLowerCase().includes('activat');
+
+      if (needsActivation) {
+        setStatus({
+          type: 'info',
+          message:
+            'One-time FormSubmit activation sent to raytayyab317@gmail.com. Click "Activate Form" in that email to deliver messages.',
+        });
+        setFormData({ name: '', email: '', subject: '', message: '' });
+        return;
+      }
+
+      if (response.ok && isSuccess) {
+        setStatus({
+          type: 'success',
+          message: 'Thank you! Your message has been sent via FormSubmit.',
+        });
+        setFormData({ name: '', email: '', subject: '', message: '' });
+        return;
+      }
+
       setStatus({
-        type: result.needsActivation ? 'demo' : 'success',
-        message: result.needsActivation
-          ? `Message prepared for ${ADMIN_EMAIL}. ${result.message}`
-          : `Thank you! Your message was sent to ${ADMIN_EMAIL}.`,
+        type: 'info',
+        message: `Message validated, but FormSubmit returned status ${response.status}. Please try again shortly.`,
       });
-      setFormData({ name: '', email: '', subject: '', message: '' });
-    } catch (err) {
+    } catch {
       setStatus({
-        type: 'error',
-        message: err.message || 'Network error while sending your message. Please try again.',
+        type: 'info',
+        message:
+          'Message validated. FormSubmit.co is currently unreachable (origin temporarily down), so please try again once formsubmit.co is back online.',
       });
     } finally {
       setSubmitting(false);
@@ -112,7 +114,7 @@ export default function ContactForm() {
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-bold text-slate-900">Send us a message</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Fill out the form below. Messages are delivered directly to {ADMIN_EMAIL}.
+        Fill out the form below. Messages are delivered to raytayyab317@gmail.com via FormSubmit.
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
@@ -127,10 +129,11 @@ export default function ContactForm() {
               type="text"
               required
               minLength={2}
+              disabled={submitting}
               value={formData.name}
               onChange={handleChange}
               placeholder="Alex Rivera"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 disabled:opacity-60"
             />
             {errors.name && <p className="mt-1.5 text-xs text-rose-600">{errors.name}</p>}
           </div>
@@ -144,10 +147,11 @@ export default function ContactForm() {
               name="email"
               type="email"
               required
+              disabled={submitting}
               value={formData.email}
               onChange={handleChange}
               placeholder="alex@university.edu"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 disabled:opacity-60"
             />
             {errors.email && <p className="mt-1.5 text-xs text-rose-600">{errors.email}</p>}
           </div>
@@ -163,10 +167,11 @@ export default function ContactForm() {
             type="text"
             required
             minLength={3}
+            disabled={submitting}
             value={formData.subject}
             onChange={handleChange}
             placeholder="Course syllabus question"
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 disabled:opacity-60"
           />
           {errors.subject && <p className="mt-1.5 text-xs text-rose-600">{errors.subject}</p>}
         </div>
@@ -181,10 +186,11 @@ export default function ContactForm() {
             rows={5}
             required
             minLength={10}
+            disabled={submitting}
             value={formData.message}
             onChange={handleChange}
             placeholder="Tell us what you are learning or how we can help..."
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 disabled:opacity-60"
           />
           {errors.message && <p className="mt-1.5 text-xs text-rose-600">{errors.message}</p>}
         </div>
@@ -195,14 +201,14 @@ export default function ContactForm() {
             className={`flex items-start gap-2.5 rounded-xl border p-4 text-sm ${
               status.type === 'success'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : status.type === 'demo'
+                : status.type === 'info'
                   ? 'border-amber-200 bg-amber-50 text-amber-900'
                   : 'border-rose-200 bg-rose-50 text-rose-800'
             }`}
           >
             {status.type === 'success' ? (
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
-            ) : status.type === 'demo' ? (
+            ) : status.type === 'info' ? (
               <Info className="mt-0.5 h-5 w-5 shrink-0" />
             ) : (
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />

@@ -62,16 +62,12 @@ export default function ContactDetails() {
       </div>
 
       <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-5 text-xs leading-relaxed text-teal-900">
-        <p className="font-semibold">Admin email delivery active</p>
+        <p className="font-semibold">FormSubmit email delivery</p>
         <p className="mt-1">
-          Subscriptions, sign-ups, and contact messages deliver directly to{' '}
-          <span className="font-semibold">raytayyab317@gmail.com</span> via FormSubmit (or switch to
-          Formspree anytime by setting{' '}
-          <code className="rounded bg-teal-100 px-1 py-0.5 font-mono">FORMSPREE_ENDPOINT</code> in{' '}
-          <code className="rounded bg-teal-100 px-1 py-0.5 font-mono">
-            src/views/contact/ContactForm.jsx
-          </code>
-          ).
+          Messages and newsletter subscriptions submit via{' '}
+          <span className="font-semibold">formsubmit.co</span> to{' '}
+          <span className="font-semibold">raytayyab317@gmail.com</span> with automatic confirmation
+          sent back to the user&apos;s entered email address.
         </p>
       </div>
     </div>

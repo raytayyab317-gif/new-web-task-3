@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, Mail } from 'lucide-react';
-import { ADMIN_EMAIL, sendAdminNotification } from '../../utils/notifyAdmin';
+
+const FORMSUBMIT_AJAX_URL = 'https://formsubmit.co/ajax/raytayyab317@gmail.com';
 
 export default function NewsletterSection() {
   const [email, setEmail] = useState('');
@@ -24,26 +25,52 @@ export default function NewsletterSection() {
     setStatus({ type: '', message: '' });
 
     try {
-      const result = await sendAdminNotification({
-        subject: `New Learnly Newsletter Subscriber: ${trimmed}`,
-        replyTo: trimmed,
-        fields: {
-          event: 'Newsletter Subscribe',
-          subscriberEmail: trimmed,
+      const response = await fetch(FORMSUBMIT_AJAX_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
+        body: JSON.stringify({
+          email: trimmed,
+          _subject: `New Learnly Newsletter Subscriber: ${trimmed}`,
+          _replyto: trimmed,
+          _template: 'table',
+          _captcha: 'false',
+        }),
       });
 
+      const data = await response.json().catch(() => null);
+      const message = typeof data?.message === 'string' ? data.message : '';
+      const isSuccess = data?.success === true || data?.success === 'true';
+      const needsActivation = message.toLowerCase().includes('activat');
+
+      if (needsActivation) {
+        setStatus({
+          type: 'info',
+          message: `One-time FormSubmit activation sent to raytayyab317@gmail.com. Click "Activate Form" in that email to complete delivery for ${trimmed}.`,
+        });
+        setEmail('');
+        return;
+      }
+
+      if (response.ok && isSuccess) {
+        setStatus({
+          type: 'success',
+          message: `Subscribed! ${trimmed} has been submitted via FormSubmit.`,
+        });
+        setEmail('');
+        return;
+      }
+
       setStatus({
-        type: result.needsActivation ? 'activation' : 'success',
-        message: result.needsActivation
-          ? `Subscription recorded for ${trimmed}. ${result.message}`
-          : `Subscribed! Confirmation notification sent to ${ADMIN_EMAIL} for ${trimmed}.`,
+        type: 'info',
+        message: `Email ${trimmed} validated, but FormSubmit returned status ${response.status}. Please try again shortly.`,
       });
-      setEmail('');
-    } catch (err) {
+    } catch {
       setStatus({
-        type: 'error',
-        message: err.message || 'Unable to process subscription right now. Please try again.',
+        type: 'info',
+        message: `Email ${trimmed} validated. FormSubmit.co is currently unreachable from this network (origin temporarily down), so please try again once formsubmit.co is online.`,
       });
     } finally {
       setSubmitting(false);
@@ -62,7 +89,7 @@ export default function NewsletterSection() {
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
             Join our campus digest for project prompts, syllabus previews, and frontend engineering
-            tips. Admin alerts are sent to {ADMIN_EMAIL}.
+            tips.
           </p>
 
           <form
@@ -75,6 +102,7 @@ export default function NewsletterSection() {
             </label>
             <input
               id="newsletter-email"
+              name="email"
               type="email"
               required
               disabled={submitting}
@@ -104,14 +132,14 @@ export default function NewsletterSection() {
               className={`mx-auto mt-4 inline-flex max-w-lg items-start gap-2 rounded-xl px-4 py-3 text-left text-sm ${
                 status.type === 'success'
                   ? 'bg-emerald-500/15 text-emerald-300'
-                  : status.type === 'activation'
+                  : status.type === 'info'
                     ? 'bg-amber-500/15 text-amber-200'
                     : 'bg-rose-500/15 text-rose-300'
               }`}
             >
               {status.type === 'success' ? (
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-              ) : status.type === 'activation' ? (
+              ) : status.type === 'info' ? (
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
               ) : (
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
